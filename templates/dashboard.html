@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Lịch sử Điểm danh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ===== CYBER + GLASSMORPHISM BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: #0a0e1a;
+            background-image:
+                radial-gradient(ellipse at 30% 20%, rgba(0, 180, 255, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(100, 0, 255, 0.05) 0%, transparent 60%),
+                linear-gradient(135deg, #0a0e1a 0%, #111827 50%, #0f111a 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* Cyber grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 180, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 180, 255, 0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+            animation: orbFloat 15s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 500px; height: 500px; background: rgba(0, 180, 255, 0.05); top: -200px; right: -150px; }
+        .orb-2 { width: 400px; height: 400px; background: rgba(120, 0, 255, 0.05); bottom: -150px; left: -100px; animation-delay: -6s; }
+
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -30px) scale(1.05); }
+        }
+
+        /* === LAYOUT WRAPPER === */
+        .dashboard-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* === HEADER === */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .dashboard-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60b0ff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.02em;
+        }
+        .dashboard-header .sub {
+            color: rgba(160, 180, 220, 0.55);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        .dashboard-header .sub span {
+            color: #60b0ff;
+            font-weight: 500;
+        }
+        .dashboard-header .shift-badge {
+            display: inline-block;
+            margin-top: 0.6rem;
+            padding: 0.35rem 1rem;
+            background: rgba(0, 180, 255, 0.08);
+            border: 1px solid rgba(0, 180, 255, 0.15);
+            border-radius: 20px;
+            color: #60b0ff;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* === TABLE CARD === */
+        .table-card {
+            background: rgba(15, 20, 35, 0.6);
+            backdrop-filter: blur(16px) saturate(1.3);
+            -webkit-backdrop-filter: blur(16px) saturate(1.3);
+            border: 1px solid rgba(0, 180, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        .table-card::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.12), transparent 40%, transparent 60%, rgba(120, 0, 255, 0.12));
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            -webkit-mask-composite: xor;
+            padding: 1.5px;
+            pointer-events: none;
+        }
+
+        /* === TABLE === */
+        .table-wrap {
+            overflow-x: auto;
+            position: relative;
+            z-index: 1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background: rgba(20, 30, 55, 0.6);
+            border-bottom: 1px solid rgba(0, 180, 255, 0.08);
+        }
+        thead th {
+            padding: 1rem 1.2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(160, 180, 220, 0.5);
+            text-align: left;
+            white-space: nowrap;
+        }
+        tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            transition: background 0.2s;
+        }
+        tbody tr:hover {
+            background: rgba(0, 180, 255, 0.03);
+        }
+        tbody td {
+            padding: 0.9rem 1.2rem;
+            font-size: 0.85rem;
+            color: rgba(200, 220, 255, 0.8);
+            white-space: nowrap;
+        }
+        tbody td:first-child {
+            color: #60b0ff;
+            font-weight: 500;
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            font-size: 0.8rem;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            font-size: 0.8rem;
+            color: rgba(160, 180, 220, 0.65);
+        }
+
+        /* === BADGES === */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+        .badge-present { background: rgba(52, 211, 153, 0.1); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.15); }
+        .badge-present .dot { background: #34d399; box-shadow: 0 0 6px #34d399; }
+        .badge-late { background: rgba(251, 191, 36, 0.1); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.15); }
+        .badge-late .dot { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+        .badge-absent { background: rgba(248, 113, 113, 0.1); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.15); }
+        .badge-absent .dot { background: #f87171; box-shadow: 0 0 6px #f87171; }
+
+        /* === CONFIDENCE SCORE (text only) === */
+        .score-text {
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .score-cyan { color: #22d3ee; }
+        .score-green { color: #34d399; }
+        .score-yellow { color: #fbbf24; }
+        .score-red { color: #f87171; }
+
+        /* === STATE MESSAGES === */
+        .state-msg {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1rem;
+            color: rgba(160, 180, 220, 0.5);
+        }
+        .state-msg.active { display: flex; }
+        .state-msg .icon { font-size: 2.5rem; margin-bottom: 0.6rem; }
+        .state-msg .msg { font-size: 0.9rem; }
+        .state-msg .sub-msg { font-size: 0.8rem; color: rgba(160, 180, 220, 0.3); margin-top: 0.2rem; }
+
+        /* Loading spinner */
+        .spinner-ring {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(0, 180, 255, 0.08);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-bottom: 0.8rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* === FOOTER === */
+        .footer-link {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        .footer-link a {
+            color: rgba(160, 180, 220, 0.4);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 1.2rem;
+            background: rgba(15, 20, 35, 0.4);
+            border: 1px solid rgba(0, 180, 255, 0.06);
+            border-radius: 12px;
+        }
+        .footer-link a:hover {
+            color: rgba(160, 180, 220, 0.7);
+            border-color: rgba(0, 180, 255, 0.15);
+        }
+
+        /* Auto-refresh indicator */
+        .refresh-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.7rem;
+            color: rgba(160, 180, 220, 0.25);
+            margin-left: 0.6rem;
+        }
+        .refresh-indicator .pulse {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #00d4ff;
+            animation: pulse-dot 1.5s infinite;
+        }
+        @keyframes pulse-dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            body { padding: 1rem 0.8rem; }
+            .dashboard-header h1 { font-size: 1.4rem; }
+            thead th, tbody td { padding: 0.7rem 0.8rem; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="dashboard-wrapper">
+        <!-- ===== HEADER ===== -->
+        <div class="dashboard-header">
+            <h1>📋 Lịch sử điểm danh hôm nay</h1>
+            <p class="sub">Hệ thống điểm danh Vân tay & Tĩnh mạch — <span id="currentDate"></span></p>
+            <div class="shift-badge">Ca học hiện tại: {{ shift_start }} - {{ shift_end }}</div>
+        </div>
+
+        <!-- ===== TABLE ===== -->
+        <div class="table-card">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã sinh viên</th>
+                            <th>Họ tên</th>
+                            <th>Lớp</th>
+                            <th>Thời gian check-in</th>
+                            <th>Thời gian check-out</th>
+                            <th>Trạng thái</th>
+                            <th>Điểm tin cậy fusion</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rows rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Loading state -->
+            <div class="state-msg active" id="loadingState">
+                <div class="spinner-ring"></div>
+                <div class="msg">Đang tải dữ liệu...</div>
+            </div>
+
+            <!-- Error state -->
+            <div class="state-msg" id="errorState">
+                <div class="icon">⚠️</div>
+                <div class="msg">Không thể tải dữ liệu điểm danh</div>
+                <div class="sub-msg">Vui lòng kiểm tra kết nối và thử lại</div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="state-msg" id="emptyState">
+                <div class="icon">📭</div>
+                <div class="msg">Chưa có sinh viên điểm danh hôm nay</div>
+                <div class="sub-msg">Hãy quét sinh trắc tại trang Scanner để bắt đầu</div>
+            </div>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <div class="footer-link">
+            <a href="/">
+                ←  Về trang quét
+                <span class="refresh-indicator">
+                    <span class="pulse"></span>
+                    Tự động cập nhật
+                </span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // ===================== DATE =====================
+        document.addEventListener('DOMContentLoaded', () => {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent =
+                now.toLocaleDateString('vi-VN', options);
+
+            loadAttendance();
+        });
+
+        // ===================== LOAD DATA =====================
+        async function loadAttendance() {
+            const tbody = document.getElementById('tableBody');
+            const loading = document.getElementById('loadingState');
+            const error = document.getElementById('errorState');
+            const empty = document.getElementById('emptyState');
+
+            try {
+                const response = await fetch('/api/attendance/today');
+                const records = await response.json();
+
+                loading.classList.remove('active');
+
+                if (!records || records.length === 0) {
+                    empty.classList.add('active');
+                    return;
+                }
+
+                // Helper: return value or '—' dash if null/undefined/empty
+                function fmt(val) {
+                    return (val !== null && val !== undefined && val !== '') ? val : '—';
+                }
+
+                // Render rows
+                tbody.innerHTML = '';
+                records.forEach(r => {
+                    const tr = document.createElement('tr');
+
+                    const checkInStr = fmt(r.check_in_time);
+                    const checkOutStr = fmt(r.check_out_time);
+                    const className = fmt(r.class_name || 'CNTT01');
+
+                    // Status badge with safe fallback
+                    const status = r.status || 'absent';
+                    let statusBadge = '';
+                    if (status === 'present') {
+                        statusBadge = `<span class="badge badge-present"><span class="dot"></span>Có mặt</span>`;
+                    } else if (status === 'late') {
+                        statusBadge = `<span class="badge badge-late"><span class="dot"></span>Đi muộn</span>`;
+                    } else {
+                        statusBadge = `<span class="badge badge-absent"><span class="dot"></span>Vắng mặt</span>`;
+                    }
+
+                    // Confidence score: text only, no progress bar
+                    let scoreText = '—';
+                    if (r.confidence_score !== null && r.confidence_score !== undefined && r.confidence_score > 0) {
+                        const score = r.confidence_score;
+                        let colorClass;
+                        if (score >= 90) colorClass = 'score-cyan';
+                        else if (score >= 80) colorClass = 'score-green';
+                        else if (score >= 60) colorClass = 'score-yellow';
+                        else colorClass = 'score-red';
+                        scoreText = `<span class="score-text ${colorClass}">${score.toFixed(2)}%</span>`;
+                    }
+
+                    tr.innerHTML = `
+                        <td>${r.student_id}</td>
+                        <td>${r.full_name || '—'}</td>
+                        <td>${className}</td>
+                        <td class="mono">${checkInStr}</td>
+                        <td class="mono">${checkOutStr}</td>
+                        <td>${statusBadge}</td>
+                        <td>${scoreText}</td>
+                    `;
+
+                    tbody.appendChild(tr);
+                });
+
+            } catch (err) {
+                loading.classList.remove('active');
+                error.classList.add('active');
+                console.error('Dashboard load error:', err);
+            }
+        }
+
+        // ===================== AUTO-REFRESH every 10s =====================
+        setInterval(async () => {
+            if (!document.hidden) {
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = '';
+                const empty = document.getElementById('emptyState');
+                const error = document.getElementById('errorState');
+                empty.classList.remove('active');
+                error.classList.remove('active');
+                const loading = document.getElementById('loadingState');
+                loading.classList.add('active');
+                await loadAttendance();
+            }
+        }, 10000);
+    </script>
+</body>
+</html>

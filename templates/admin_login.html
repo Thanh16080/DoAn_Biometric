@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — Hệ thống Điểm danh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: #0a0e1a;
+            background-image:
+                radial-gradient(ellipse at 30% 20%, rgba(0, 180, 255, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(100, 0, 255, 0.05) 0%, transparent 60%),
+                linear-gradient(135deg, #0a0e1a 0%, #111827 50%, #0f111a 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 180, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 180, 255, 0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+            animation: orbFloat 15s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 500px; height: 500px; background: rgba(0, 180, 255, 0.05); top: -200px; right: -150px; }
+        .orb-2 { width: 400px; height: 400px; background: rgba(120, 0, 255, 0.05); bottom: -150px; left: -100px; animation-delay: -6s; }
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -30px) scale(1.05); }
+        }
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            margin: 1.5rem;
+            background: rgba(15, 20, 35, 0.75);
+            backdrop-filter: blur(24px) saturate(1.4);
+            -webkit-backdrop-filter: blur(24px) saturate(1.4);
+            border: 1px solid rgba(0, 180, 255, 0.15);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 0 40px rgba(0, 180, 255, 0.05);
+        }
+        .login-card::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.2), transparent 40%, transparent 60%, rgba(120, 0, 255, 0.2));
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            -webkit-mask-composite: xor;
+            padding: 1.5px;
+            pointer-events: none;
+        }
+        .login-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60b0ff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .login-title p {
+            color: rgba(160, 180, 220, 0.5);
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(160, 180, 220, 0.5);
+            margin-bottom: 0.4rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 20, 50, 0.4);
+            border: 1px solid rgba(0, 180, 255, 0.12);
+            border-radius: 12px;
+            color: rgba(200, 220, 255, 0.9);
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        .form-group input:focus {
+            border-color: rgba(0, 180, 255, 0.4);
+            box-shadow: 0 0 20px rgba(0, 180, 255, 0.06);
+        }
+        .form-group input::placeholder {
+            color: rgba(160, 180, 220, 0.25);
+        }
+        .login-btn {
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0078d4, #6c2bd9);
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px rgba(0, 120, 212, 0.3);
+        }
+        .error-msg {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.15);
+            color: #f87171;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 1.2rem;
+            color: rgba(160, 180, 220, 0.35);
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .back-link:hover {
+            color: rgba(160, 180, 220, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="login-card">
+        <div class="login-title">
+            <h1>🔐 Quản trị Hệ thống</h1>
+            <p>Đăng nhập để quản lý sinh viên</p>
+        </div>
+
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/admin/login">
+            <div class="form-group">
+                <label for="username">Tài khoản</label>
+                <input type="text" id="username" name="username" placeholder="Nhập tài khoản..." required>
+            </div>
+            <div class="form-group">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" name="password" placeholder="Nhập mật khẩu..." required>
+            </div>
+            <button type="submit" class="login-btn">Đăng nhập</button>
+        </form>
+
+        <a href="/" class="back-link">← Quay lại trang Scanner</a>
+    </div>
+</body>
+</html>

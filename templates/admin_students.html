@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Quản lý Sinh viên</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: #0a0e1a;
+            background-image:
+                radial-gradient(ellipse at 30% 20%, rgba(0, 180, 255, 0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(100, 0, 255, 0.05) 0%, transparent 60%),
+                linear-gradient(135deg, #0a0e1a 0%, #111827 50%, #0f111a 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 180, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 180, 255, 0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+            animation: orbFloat 15s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 500px; height: 500px; background: rgba(0, 180, 255, 0.05); top: -200px; right: -150px; }
+        .orb-2 { width: 400px; height: 400px; background: rgba(120, 0, 255, 0.05); bottom: -150px; left: -100px; animation-delay: -6s; }
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -30px) scale(1.05); }
+        }
+        .admin-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .admin-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .admin-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60b0ff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .nav-links a {
+            padding: 0.5rem 1.2rem;
+            background: rgba(15, 20, 35, 0.6);
+            border: 1px solid rgba(0, 180, 255, 0.1);
+            border-radius: 10px;
+            color: rgba(160, 180, 220, 0.7);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .nav-links a:hover {
+            border-color: rgba(0, 180, 255, 0.25);
+            color: rgba(200, 220, 255, 0.9);
+        }
+        .nav-links a.logout-link:hover {
+            border-color: rgba(248, 113, 113, 0.3);
+            color: #f87171;
+        }
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: rgba(15, 20, 35, 0.6);
+            border: 1px solid rgba(0, 180, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.4rem 0.4rem 0.4rem 1rem;
+            flex: 1;
+            max-width: 400px;
+            transition: 0.3s;
+        }
+        .search-box:focus-within {
+            border-color: rgba(0, 180, 255, 0.3);
+        }
+        .search-box input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: rgba(200, 220, 255, 0.8);
+            font-size: 0.85rem;
+            padding: 0.4rem 0;
+        }
+        .search-box input::placeholder {
+            color: rgba(160, 180, 220, 0.3);
+        }
+        .search-box button {
+            padding: 0.45rem 1rem;
+            background: linear-gradient(135deg, #0078d4, #6c2bd9);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .search-box button:hover {
+            opacity: 0.85;
+        }
+        .add-btn {
+            padding: 0.6rem 1.4rem;
+            background: linear-gradient(135deg, #059669, #10b981);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+        }
+        .add-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.25);
+        }
+        .table-card {
+            background: rgba(15, 20, 35, 0.6);
+            backdrop-filter: blur(16px) saturate(1.3);
+            -webkit-backdrop-filter: blur(16px) saturate(1.3);
+            border: 1px solid rgba(0, 180, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        .table-card::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.12), transparent 40%, transparent 60%, rgba(120, 0, 255, 0.12));
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            -webkit-mask-composite: xor;
+            padding: 1.5px;
+            pointer-events: none;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            position: relative;
+            z-index: 1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background: rgba(20, 30, 55, 0.6);
+            border-bottom: 1px solid rgba(0, 180, 255, 0.08);
+        }
+        thead th {
+            padding: 1rem 1.2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(160, 180, 220, 0.5);
+            text-align: left;
+            white-space: nowrap;
+        }
+        tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            transition: background 0.2s;
+        }
+        tbody tr:hover {
+            background: rgba(0, 180, 255, 0.03);
+        }
+        tbody td {
+            padding: 0.9rem 1.2rem;
+            font-size: 0.85rem;
+            color: rgba(200, 220, 255, 0.8);
+            white-space: nowrap;
+        }
+        tbody td:first-child {
+            color: #60b0ff;
+            font-weight: 500;
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            font-size: 0.8rem;
+        }
+        .delete-btn {
+            padding: 0.4rem 1rem;
+            background: rgba(248, 113, 113, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+            border-radius: 8px;
+            color: #f87171;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .delete-btn:hover {
+            background: rgba(248, 113, 113, 0.25);
+            border-color: rgba(248, 113, 113, 0.4);
+        }
+        .state-msg {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1rem;
+            color: rgba(160, 180, 220, 0.5);
+        }
+        .state-msg.active { display: flex; }
+        .state-msg .icon { font-size: 2.5rem; margin-bottom: 0.6rem; }
+        .state-msg .msg { font-size: 0.9rem; }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 1.5rem;
+            animation: fadeIn 0.25s ease;
+        }
+        .modal-overlay.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(15, 20, 40, 0.95);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(0, 180, 255, 0.15);
+            border-radius: 20px;
+            padding: 2rem;
+            animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-card::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(0, 200, 255, 0.2), transparent 50%, rgba(120, 0, 255, 0.2));
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+            -webkit-mask-composite: xor;
+            padding: 1.5px;
+            pointer-events: none;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-card h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60b0ff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+        }
+        .modal-card .form-group {
+            margin-bottom: 1rem;
+        }
+        .modal-card .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: rgba(160, 180, 220, 0.5);
+            margin-bottom: 0.3rem;
+        }
+        .modal-card .form-group input {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            background: rgba(0, 20, 50, 0.4);
+            border: 1px solid rgba(0, 180, 255, 0.12);
+            border-radius: 10px;
+            color: rgba(200, 220, 255, 0.9);
+            font-size: 0.85rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        .modal-card .form-group input:focus {
+            border-color: rgba(0, 180, 255, 0.4);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+        }
+        .modal-actions button {
+            flex: 1;
+            padding: 0.7rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal-actions .btn-save {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+        }
+        .modal-actions .btn-save:hover {
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.2);
+        }
+        .modal-actions .btn-cancel {
+            background: rgba(160, 180, 220, 0.08);
+            color: rgba(160, 180, 220, 0.7);
+            border: 1px solid rgba(160, 180, 220, 0.1);
+        }
+        .modal-actions .btn-cancel:hover {
+            background: rgba(160, 180, 220, 0.15);
+        }
+        .modal-error {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.15);
+            color: #f87171;
+            padding: 0.6rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .modal-error.active { display: block; }
+        @media (max-width: 640px) {
+            body { padding: 1rem 0.8rem; }
+            .admin-header h1 { font-size: 1.2rem; }
+            thead th, tbody td { padding: 0.7rem 0.8rem; font-size: 0.75rem; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .search-box { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="admin-wrapper">
+        <!-- Header -->
+        <div class="admin-header">
+            <h1>📚 Quản lý Sinh viên</h1>
+            <div class="nav-links">
+                <a href="/">← Quay lại Scanner</a>
+                <a href="/admin/logout" class="logout-link">🚪 Đăng xuất</a>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Tìm kiếm theo mã SV hoặc họ tên..." />
+                <button id="searchBtn">Tìm</button>
+            </div>
+            <button class="add-btn" id="addStudentBtn">➕ Thêm Sinh Viên</button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã sinh viên</th>
+                            <th>Họ tên</th>
+                            <th>Ngày sinh</th>
+                            <th>Lớp</th>
+                            <th style="text-align:center;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        {% for s in students %}
+                        <tr data-id="{{ s.student_id }}">
+                            <td>{{ s.student_id }}</td>
+                            <td>{{ s.full_name }}</td>
+                            <td>{{ s.dob.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ s.class_name }}</td>
+                            <td style="text-align:center;">
+                                <button class="delete-btn" data-id="{{ s.student_id }}">🗑 Xóa</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="state-msg {% if students|length == 0 %}active{% endif %}" id="emptyState">
+                <div class="icon">📭</div>
+                <div class="msg">Chưa có sinh viên nào trong hệ thống</div>
+            </div>
+
+            <div class="state-msg" id="loadingState">
+                <div class="icon">⏳</div>
+                <div class="msg">Đang tải dữ liệu...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD MODAL -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal-card">
+            <h2>➕ Thêm Sinh Viên</h2>
+            <div class="modal-error" id="modalError"></div>
+
+            <div class="form-group">
+                <label for="studentId">Mã sinh viên</label>
+                <input type="text" id="studentId" placeholder="VD: 230006" required>
+            </div>
+            <div class="form-group">
+                <label for="fullName">Họ tên</label>
+                <input type="text" id="fullName" placeholder="VD: Nguyễn Văn A" required>
+            </div>
+            <div class="form-group">
+                <label for="dob">Ngày sinh</label>
+                <input type="date" id="dob" required>
+            </div>
+            <div class="form-group">
+                <label for="className">Lớp</label>
+                <input type="text" id="className" placeholder="VD: CNTT01" required>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelBtn">Hủy</button>
+                <button class="btn-save" id="saveBtn">💾 Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const tableBody = document.getElementById('tableBody');
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+
+        async function searchStudents(q) {
+            loadingState.classList.add('active');
+            emptyState.classList.remove('active');
+            try {
+                const url = q ? `/api/admin/students/search?q=${encodeURIComponent(q)}` : '/api/admin/students/search?q=';
+                const res = await fetch(url);
+                const data = await res.json();
+                loadingState.classList.remove('active');
+                if (!data || data.length === 0) {
+                    tableBody.innerHTML = '';
+                    emptyState.classList.add('active');
+                    return;
+                }
+                renderTable(data);
+            } catch (err) {
+                loadingState.classList.remove('active');
+                console.error('Search error:', err);
+            }
+        }
+
+        function renderTable(students) {
+            tableBody.innerHTML = '';
+            students.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.dataset.id = s.student_id;
+                const dob = s.dob ? new Date(s.dob).toLocaleDateString('vi-VN', { year: 'numeric', month: '2-digit', day: '2-digit' }) : '—';
+                tr.innerHTML = `
+                    <td>${s.student_id}</td>
+                    <td>${s.full_name || '—'}</td>
+                    <td>${dob}</td>
+                    <td>${s.class_name || '—'}</td>
+                    <td style="text-align:center;">
+                        <button class="delete-btn" data-id="${s.student_id}">🗑 Xóa</button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+            attachDeleteListeners();
+        }
+
+        searchBtn.addEventListener('click', () => searchStudents(searchInput.value.trim()));
+        searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchStudents(searchInput.value.trim()); });
+
+        function attachDeleteListeners() {
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const sid = this.dataset.id;
+                    if (!confirm('Bạn có chắc chắn muốn xóa sinh viên "' + sid + '"? Hành động này không thể hoàn tác!')) return;
+                    try {
+                        const res = await fetch('/api/admin/students/' + sid, { method: 'DELETE' });
+                        const result = await res.json();
+                        if (result.success) {
+                            const row = document.querySelector('tr[data-id="' + sid + '"]');
+                            if (row) row.remove();
+                            if (tableBody.children.length === 0) emptyState.classList.add('active');
+                        } else {
+                            alert('Lỗi: ' + (result.message || 'Không thể xóa sinh viên'));
+                        }
+                    } catch (err) {
+                        alert('Lỗi kết nối đến máy chủ!');
+                        console.error(err);
+                    }
+                });
+            });
+        }
+        attachDeleteListeners();
+
+        // Modal logic
+        const addModal = document.getElementById('addModal');
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const modalError = document.getElementById('modalError');
+
+        addStudentBtn.addEventListener('click', () => {
+            modalError.classList.remove('active');
+            modalError.textContent = '';
+            document.getElementById('studentId').value = '';
+            document.getElementById('fullName').value = '';
+            document.getElementById('dob').value = '';
+            document.getElementById('className').value = '';
+            addModal.classList.add('active');
+        });
+
+        cancelBtn.addEventListener('click', () => addModal.classList.remove('active'));
+        addModal.addEventListener('click', (e) => { if (e.target === addModal) addModal.classList.remove('active'); });
+
+        saveBtn.addEventListener('click', async () => {
+            const studentId = document.getElementById('studentId').value.trim();
+            const fullName = document.getElementById('fullName').value.trim();
+            const dob = document.getElementById('dob').value;
+            const className = document.getElementById('className').value.trim();
+
+            if (!studentId || !fullName || !dob || !className) {
+                modalError.textContent = 'Vui lòng điền đầy đủ thông tin!';
+                modalError.classList.add('active');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/admin/students', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: studentId, full_name: fullName, dob, class_name: className })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    addModal.classList.remove('active');
+                    await searchStudents(searchInput.value.trim());
+                } else {
+                    modalError.textContent = result.message || 'Không thể thêm sinh viên!';
+                    modalError.classList.add('active');
+                }
+            } catch (err) {
+                modalError.textContent = 'Lỗi kết nối đến máy chủ!';
+                modalError.classList.add('active');
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>
